@@ -1,5 +1,7 @@
 # Physics Lab Playground
 
+**Navegação** · [Laboratório gráfico em SFML](#laboratório-gráfico-em-sfml) · [Núcleo Python e planejamento](#núcleo-python-e-planejamento) · [Núcleo matemático Python 2D](#núcleo-matemático-python-2d) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 ## Laboratório gráfico em SFML
 
 **Status:** MVP gráfico 2D em C++17 e **SFML 3**, com gravidade, rebotes nas paredes/chão e colisões básicas entre bolas.
@@ -219,3 +221,9 @@ A detecção de contatos e a gravitação par a par têm custo quadrático. O
 simulador não pretende substituir bibliotecas físicas de produção.
 
 **Branch de desenvolvimento isolada. Não mesclar na `main` sem autorização.**
+
+## Código e roteiro de estudo
+
+Como verificar conservação e estabilidade quando o tamanho dos passos de tempo muda? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
