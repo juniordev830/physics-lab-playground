@@ -35,6 +35,16 @@ ctest --test-dir build --output-on-failure
 
 O GitHub Actions compila com SFML 3 e executa os testes de núcleo físico.
 
+Para testar apenas o núcleo C++ sem instalar SFML nem abrir uma janela, use um diretório de compilação separado:
+
+```bash
+cmake -S . -B build-core -DPHYSICS_LAB_BUILD_GUI=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-core
+ctest --test-dir build-core --output-on-failure
+```
+
+A opção desativa só o aplicativo gráfico. A compilação padrão continua incluindo o laboratório SFML.
+
 ### Arquitetura
 - `src/physics.hpp`: física independente da biblioteca gráfica.
 - `src/main.cpp`: janela SFML, loop fixo, eventos e desenho.
