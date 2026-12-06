@@ -62,7 +62,7 @@ class World:
         b = self.body
         vy = b.vy - self.gravity * dt
         y = b.y + vy * dt
-        if y < 0:
+        if y <= 0 and vy < 0:
             y = 0.0
             vy = -vy * self.restitution
             if abs(vy) < 1e-8:
