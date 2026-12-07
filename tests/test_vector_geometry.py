@@ -1,4 +1,5 @@
 import math
+import sys
 import unittest
 
 from src.physics.vector2 import Vector2
@@ -85,6 +86,19 @@ class VectorGeometryTests(unittest.TestCase):
 
     def test_lerp_midpoint(self):
         self.assertEqual(Vector2(0, 0).lerp(Vector2(10, 20), 0.5), Vector2(5, 10))
+
+    def test_lerp_preserves_exact_endpoints(self):
+        a, b = Vector2(sys.float_info.max, 2), Vector2(1, 3)
+        self.assertEqual(a.lerp(b, 0), a)
+        self.assertEqual(a.lerp(b, 1), b)
+
+    def test_lerp_between_opposite_finite_extremes(self):
+        maximum = sys.float_info.max
+        a, b = Vector2(maximum, -maximum), Vector2(-maximum, maximum)
+        self.assertEqual(a.lerp(b, 0.5), Vector2(0, 0))
+        quarter = a.lerp(b, 0.25)
+        self.assertAlmostEqual(quarter.x / (maximum * 0.5), 1)
+        self.assertAlmostEqual(quarter.y / (maximum * 0.5), -1)
 
     def test_reject_lerp_extrapolation(self):
         for fraction in (-0.1, 1.1, float("nan")):
