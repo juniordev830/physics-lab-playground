@@ -69,17 +69,21 @@ public:
             ball.velocity.y += gravity_ * dt;
             ball.position.x += ball.velocity.x * dt;
             ball.position.y += ball.velocity.y * dt;
-            if (ball.position.x < ball.radius) {
+            if (ball.position.x < ball.radius ||
+                (dt > 0 && ball.position.x == ball.radius && ball.velocity.x < 0)) {
                 ball.position.x = ball.radius;
                 ball.velocity.x = std::abs(ball.velocity.x) * restitution_;
-            } else if (ball.position.x > width_ - ball.radius) {
+            } else if (ball.position.x > width_ - ball.radius ||
+                (dt > 0 && ball.position.x == width_ - ball.radius && ball.velocity.x > 0)) {
                 ball.position.x = width_ - ball.radius;
                 ball.velocity.x = -std::abs(ball.velocity.x) * restitution_;
             }
-            if (ball.position.y < ball.radius) {
+            if (ball.position.y < ball.radius ||
+                (dt > 0 && ball.position.y == ball.radius && ball.velocity.y < 0)) {
                 ball.position.y = ball.radius;
                 ball.velocity.y = std::abs(ball.velocity.y) * restitution_;
-            } else if (ball.position.y > height_ - ball.radius) {
+            } else if (ball.position.y > height_ - ball.radius ||
+                (dt > 0 && ball.position.y == height_ - ball.radius && ball.velocity.y > 0)) {
                 ball.position.y = height_ - ball.radius;
                 ball.velocity.y = -std::abs(ball.velocity.y) * restitution_;
             }

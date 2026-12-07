@@ -35,6 +35,28 @@ int main() {
         check(world.balls()[0].velocity.y < 0);
     }
     {
+        PhysicsWorld world(200, 200, 0, .5);
+        world.add_ball({{12, 188}, {-64, 64}, 10});
+        world.add_ball({{188, 12}, {64, -64}, 10});
+        world.step(1.0 / 32);
+        const auto& left = world.balls()[0];
+        const auto& right = world.balls()[1];
+        check(left.position.x == 10 && left.position.y == 190);
+        check(left.velocity.x == 32 && left.velocity.y == -32);
+        check(right.position.x == 190 && right.position.y == 10);
+        check(right.velocity.x == -32 && right.velocity.y == 32);
+        world.step(1.0 / 32);
+        check(left.position.x == 11 && left.position.y == 189);
+        check(right.position.x == 189 && right.position.y == 11);
+    }
+    {
+        PhysicsWorld world(200, 200, 0, .5);
+        world.add_ball({{10, 190}, {-64, 0}, 10});
+        world.step(0);
+        check(world.balls()[0].velocity.x == -64);
+        check(world.balls()[0].velocity.y == 0);
+    }
+    {
         PhysicsWorld world(300, 300, 0, 1);
         world.add_ball({{100, 100}, {80, 0}, 10});
         world.add_ball({{119, 100}, {-80, 0}, 10});
