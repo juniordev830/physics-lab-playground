@@ -74,4 +74,16 @@ class Vector2:
     def lerp(self, other: "Vector2", fraction: float) -> "Vector2":
         if not isfinite(fraction) or not 0 <= fraction <= 1:
             raise ValueError("Interpolation fraction must be between zero and one")
-        return self + (other - self) * fraction
+        if fraction == 0:
+            return self
+        if fraction == 1:
+            return other
+
+        def interpolate(start: float, end: float) -> float:
+            difference = end - start
+            if isfinite(difference):
+                return start + difference * fraction
+            # Opposite-sign endpoints can overflow the subtraction, not the segment.
+            return start * (1 - fraction) + end * fraction
+
+        return Vector2(interpolate(self.x, other.x), interpolate(self.y, other.y))
