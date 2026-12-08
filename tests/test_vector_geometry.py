@@ -87,6 +87,14 @@ class VectorGeometryTests(unittest.TestCase):
     def test_lerp_midpoint(self):
         self.assertEqual(Vector2(0, 0).lerp(Vector2(10, 20), 0.5), Vector2(5, 10))
 
+    def test_normalized_diagonal_at_extreme_scales(self):
+        for scale in (sys.float_info.max, math.ulp(0.0)):
+            with self.subTest(scale=scale):
+                normalized = Vector2(-scale, scale).normalized()
+                self.assertAlmostEqual(normalized.magnitude(), 1.0)
+                self.assertAlmostEqual(normalized.x, -math.sqrt(0.5))
+                self.assertAlmostEqual(normalized.y, math.sqrt(0.5))
+
     def test_lerp_preserves_exact_endpoints(self):
         a, b = Vector2(sys.float_info.max, 2), Vector2(1, 3)
         self.assertEqual(a.lerp(b, 0), a)
