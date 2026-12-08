@@ -1,7 +1,7 @@
 #include "physics.hpp"
+#include "simulation_clock.hpp"
 
 #include <SFML/Graphics.hpp>
-#include <algorithm>
 #include <array>
 #include <cmath>
 #include <optional>
@@ -10,7 +10,6 @@
 namespace {
 constexpr unsigned WIDTH = 1100;
 constexpr unsigned HEIGHT = 700;
-constexpr double STEP = 1.0 / 120.0;
 
 void populate(lab::PhysicsWorld& world) {
     world.clear();
@@ -28,8 +27,7 @@ int main() {
     populate(physics);
 
     sf::Clock clock;
-    double accumulator = 0.0;
-    bool paused = false;
+    lab::SimulationClock simulation_clock;
     unsigned titleFrames = 0;
     const std::array<sf::Color, 6> palette = {
         sf::Color(88, 230, 248), sf::Color(255, 203, 107),
@@ -44,15 +42,14 @@ int main() {
             }
             if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
                 if (key->code == sf::Keyboard::Key::Escape) window.close();
-                if (key->code == sf::Keyboard::Key::Space) paused = !paused;
+                if (key->code == sf::Keyboard::Key::Space) simulation_clock.toggle_pause();
                 if (key->code == sf::Keyboard::Key::G) {
                     physics.set_gravity(physics.gravity() == 0.0 ? 600.0 : 0.0);
                 }
                 if (key->code == sf::Keyboard::Key::R) {
                     populate(physics);
                     physics.set_gravity(600.0);
-                    paused = false;
-                    accumulator = 0.0;
+                    simulation_clock.reset();
                 }
             }
             if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
@@ -65,14 +62,8 @@ int main() {
             }
         }
 
-        const double delta = std::min(0.10, static_cast<double>(clock.restart().asSeconds()));
-        if (!paused) {
-            accumulator += delta;
-            while (accumulator >= STEP) {
-                physics.step(STEP);
-                accumulator -= STEP;
-            }
-        }
+        simulation_clock.advance(static_cast<double>(clock.restart().asSeconds()),
+                                 [&](double step) { physics.step(step); });
 
         window.clear(sf::Color(12, 22, 39));
         for (int x = 0; x <= static_cast<int>(WIDTH); x += 50) {
@@ -102,7 +93,7 @@ int main() {
         }
         if (++titleFrames >= 30) {
             window.setTitle("Physics Lab Playground | Particulas: " +
-                std::to_string(bodies.size()) + (paused ? " | PAUSADO" : " | SIMULANDO") +
+                std::to_string(bodies.size()) + (simulation_clock.paused() ? " | PAUSADO" : " | SIMULANDO") +
                 " | Gravidade: " + std::to_string(static_cast<int>(physics.gravity())) +
                 " | Energia: " + std::to_string(static_cast<int>(physics.kinetic_energy())) +
                 " | G: gravidade | Espaco: pausar | R: reiniciar");

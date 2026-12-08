@@ -1,4 +1,5 @@
 #include "physics.hpp"
+#include "simulation_clock.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -12,7 +13,60 @@ static void check(bool condition) {
     if (!condition) throw std::runtime_error("Physics regression check failed");
 }
 
+static void check_clock(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
+
+static void test_clock() {
+    using lab::SimulationClock;
+    constexpr double half = SimulationClock::step_seconds / 2.0;
+    int steps = 0;
+    auto tick = [&](double dt) {
+        check_clock(dt == SimulationClock::step_seconds, "step must stay fixed");
+        ++steps;
+    };
+    SimulationClock clock;
+    check_clock(!clock.paused(), "lab starts running");
+    clock.advance(half, tick);
+    clock.toggle_pause();
+    check_clock(clock.paused(), "pause suspends the clock");
+    clock.advance(100.0, tick);
+    clock.advance(100.0, tick);
+    check_clock(steps == 0, "paused frames must not advance");
+    clock.toggle_pause();
+    clock.advance(100.0, tick);
+    check_clock(steps == 0, "resume must not consume the measured pause interval");
+    clock.advance(half, tick);
+    check_clock(steps == 1, "resume keeps the pre-pause fraction");
+
+    clock.advance(half, tick);
+    clock.toggle_pause();
+    clock.reset();
+    check_clock(!clock.paused(), "reset resumes a paused lab");
+    clock.advance(100.0, tick);
+    check_clock(steps == 1, "reset must not consume the previous interval");
+    clock.advance(half, tick);
+    check_clock(steps == 1, "reset must also discard the accumulated fraction");
+    clock.advance(half, tick);
+    check_clock(steps == 2, "clock advances normally after reset");
+
+    clock.toggle_pause();
+    clock.toggle_pause();
+    clock.advance(100.0, tick);
+    check_clock(steps == 2, "consecutive toggles cannot restore an old interval");
+
+    SimulationClock capped;
+    SimulationClock expected;
+    int capped_steps = 0;
+    int expected_steps = 0;
+    capped.advance(100.0, [&](double) { ++capped_steps; });
+    expected.advance(0.10, [&](double) { ++expected_steps; });
+    check_clock(capped_steps > 0 && capped_steps == expected_steps,
+                "ordinary active frames keep the existing elapsed-time cap");
+}
+
 int main() {
+    test_clock();
     {
         PhysicsWorld world(200, 200, 120);
         world.add_ball({{100, 50}, {0, 0}, 10});
