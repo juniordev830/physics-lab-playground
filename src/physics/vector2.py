@@ -50,8 +50,13 @@ class Vector2:
         return (self - other).magnitude()
 
     def normalized(self) -> "Vector2":
-        length = self.magnitude()
-        return Vector2(0.0, 0.0) if length == 0 else self / length
+        # Scale first so the intermediate length stays in [1, sqrt(2)].
+        scale = max(abs(self.x), abs(self.y))
+        if scale == 0:
+            return Vector2(0.0, 0.0)
+        scaled_x, scaled_y = self.x / scale, self.y / scale
+        length = hypot(scaled_x, scaled_y)
+        return Vector2(scaled_x / length, scaled_y / length)
 
     def perpendicular(self) -> "Vector2":
         """Rotate by +90 degrees without trigonometric rounding."""
