@@ -28,6 +28,10 @@ O pacote `libsfml-dev` de sua distribuição precisa disponibilizar SFML 3. Caso
 
 O título da janela mostra a quantidade de partículas e o estado da simulação.
 
+Ao retomar ou reiniciar, o laboratório ignora o tempo medido antes da ação
+no quadro atual. A pausa preserva a fração acumulada de um passo; **R** limpa
+essa fração e retoma a simulação no quadro seguinte.
+
 ### Testes
 ```bash
 ctest --test-dir build --output-on-failure
