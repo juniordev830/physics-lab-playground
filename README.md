@@ -184,6 +184,8 @@ print(forces)
 `net_forces` soma gravidade uniforme, molas, gravitação par a par e forças
 externas, respeitando pares ação-reação. `total_potential_energy` calcula a
 energia potencial conservativa (sem contabilizar perdas por amortecimento).
+Coeficientes inválidos, como booleanos e texto, geram `ValueError` com o nome
+do parâmetro.
 Em `WorldSettings`, `drag` representa o coeficiente de decaimento
 exponencial da velocidade por segundo; em `UniformField`, `linear_drag`
 representa força proporcional à velocidade.

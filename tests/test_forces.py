@@ -98,6 +98,18 @@ class SpringTests(unittest.TestCase):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 SpringLink(0, 1, **kwargs)
 
+    def test_spring_reports_invalid_coefficients_as_value_errors(self):
+        for invalid in (True, "2", None, 10**400):
+            with self.subTest(invalid=invalid, parameter="stiffness"):
+                with self.assertRaisesRegex(ValueError, "Stiffness must be finite and nonnegative"):
+                    SpringLink(0, 1, stiffness=invalid, rest_length=1)
+            with self.subTest(invalid=invalid, parameter="rest length"):
+                with self.assertRaisesRegex(ValueError, "Rest length must be finite and nonnegative"):
+                    spring_pair_force(body(), body(2), stiffness=1, rest_length=invalid)
+            with self.subTest(invalid=invalid, parameter="damping"):
+                with self.assertRaisesRegex(ValueError, "Damping must be finite and nonnegative"):
+                    spring_pair_force(body(), body(2), stiffness=1, rest_length=1, damping=invalid)
+
     def test_invalid_spring_force_arguments(self):
         with self.assertRaises(ValueError):
             spring_pair_force(body(), body(2), -1, 1)
