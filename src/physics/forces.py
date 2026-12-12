@@ -12,7 +12,11 @@ from .vector2 import Vector2
 
 
 def _nonnegative(value: float, label: str) -> None:
-    if not isfinite(value) or value < 0:
+    try:
+        valid = not isinstance(value, bool) and isfinite(value) and value >= 0
+    except (TypeError, OverflowError) as error:
+        raise ValueError(f"{label} must be finite and nonnegative") from error
+    if not valid:
         raise ValueError(f"{label} must be finite and nonnegative")
 
 
