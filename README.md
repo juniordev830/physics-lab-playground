@@ -2,6 +2,37 @@
 
 **Navegação** · [Laboratório gráfico em SFML](#laboratório-gráfico-em-sfml) · [Núcleo Python e planejamento](#núcleo-python-e-planejamento) · [Núcleo matemático Python 2D](#núcleo-matemático-python-2d) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
 
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+## Mapa da arquitetura
+
+O laboratório gráfico em C++ e os módulos Python são caminhos independentes; o aplicativo SFML não chama Python.
+
+```mermaid
+flowchart TD
+  subgraph MAPA["Fluxo do projeto"]
+    A("Laboratório SFML<br/>src/main.cpp")
+    B("Relógio de passo fixo<br/>src/simulation_clock.hpp")
+    C("Mundo de partículas C++<br/>src/physics.hpp")
+    D("Mundo 2D Python<br/>src/physics/world.py")
+    E("Movimento, forças e contatos<br/>src/physics/")
+    F("Análise de trajetórias Python<br/>src/physics/analysis.py")
+    G("Amostras, métricas e CSV<br/>src/physics/analysis.py")
+    A -->|"programa os passos"| B
+    A -->|"avança e desenha"| C
+    D -->|"combina"| E
+    F -->|"reutiliza integração de movimento"| E
+    F -->|"analisa e exporta"| G
+  end
+  classDef componente fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  classDef resultado fill:#e6f4ea,stroke:#82a993,color:#20362b;
+  class A,B,C,D,E,F componente;
+  class G resultado;
+  style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+```
+
+Código e referência: [`src/main.cpp`](src/main.cpp) · [`src/simulation_clock.hpp`](src/simulation_clock.hpp) · [`src/physics.hpp`](src/physics.hpp) · [`src/physics/world.py`](src/physics/world.py) · [`src/physics/analysis.py`](src/physics/analysis.py).
+
 ## Laboratório gráfico em SFML
 
 **Status:** MVP gráfico 2D em C++17 e **SFML 3**, com gravidade, rebotes nas paredes/chão e colisões básicas entre bolas.
