@@ -20,7 +20,7 @@ Laboratório gráfico de gravidade, colisões e trajetórias. src/main.cpp prepa
 | [src/physics/forces.py](../src/physics/forces.py) | Implementação | `_nonnegative`, `UniformField`, `UniformField.__post_init__`, `UniformField.force_on`, `UniformField.potential_energy`, `SpringLink`, `SpringLink.__post_init__`, `spring_pair_force`, `spring_potential_energy` |
 | [src/physics/motion.py](../src/physics/motion.py) | Implementação | `Body2D`, `Body2D.__post_init__`, `Body2D.momentum`, `Body2D.kinetic_energy`, `_validate_step`, `step`, `step_with_drag`, `step_many`, `total_momentum` |
 | [src/physics/vector2.py](../src/physics/vector2.py) | Implementação | `Vector2`, `Vector2.__post_init__`, `Vector2.__add__`, `Vector2.__sub__`, `Vector2.__neg__`, `Vector2.__mul__`, `Vector2.__truediv__`, `Vector2.dot`, `Vector2.cross` |
-| [src/physics/world.py](../src/physics/world.py) | Implementação | `Bounds2D`, `Bounds2D.__post_init__`, `Bounds2D.fits`, `WorldSettings`, `WorldSettings.__post_init__`, `WorldSnapshot`, `WorldSnapshot.__post_init__`, `WorldMetrics`, `WorldMetrics.mechanical_energy` |
+| [src/physics/world.py](../src/physics/world.py) | Implementação | `Bounds2D`, `Bounds2D.__post_init__`, `Bounds2D.fits`, `WorldSettings`, `WorldSettings.__post_init__`, `WorldSnapshot`, `WorldSnapshot.__post_init__`, `WorldMetrics`, `WorldMetrics.mechanical_energy`, `simulate_world` (histórico limitado) |
 
 ## Roteiro de estudo e desenvolvimento
 

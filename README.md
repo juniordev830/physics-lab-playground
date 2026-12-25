@@ -14,7 +14,7 @@ flowchart TD
     A("Laboratório SFML<br/>src/main.cpp")
     B("Relógio de passo fixo<br/>src/simulation_clock.hpp")
     C("Mundo de partículas C++<br/>src/physics.hpp")
-    D("Mundo 2D Python<br/>src/physics/world.py")
+    D("Mundo 2D Python e histórico limitado<br/>src/physics/world.py")
     E("Movimento, forças e contatos<br/>src/physics/")
     F("Análise de trajetórias Python<br/>src/physics/analysis.py")
     G("Amostras, métricas e CSV<br/>src/physics/analysis.py")
@@ -35,7 +35,7 @@ Código e referência: [`src/main.cpp`](src/main.cpp) · [`src/simulation_clock.
 
 ## Laboratório gráfico em SFML
 
-**Status:** MVP gráfico 2D em C++17 e **SFML 3**, com gravidade, rebotes nas paredes/chão e colisões básicas entre bolas.
+**Status:** versão 0.1.1 local de fontes, MVP gráfico 2D em C++17 e **SFML 3**, com gravidade, rebotes nas paredes/chão e colisões básicas entre bolas.
 
 ### Executar no Linux
 
@@ -266,6 +266,28 @@ Por segurança, o mundo limita a 256 círculos, o cálculo de forças a 512
 corpos, e a simulação a 10.000 passos por chamada e 2.000 estados armazenados.
 A detecção de contatos e a gravitação par a par têm custo quadrático. O
 simulador não pretende substituir bibliotecas físicas de produção.
+
+O histórico aceita exatamente 2.000 estados (inicial, amostras periódicas
+e final sem duplicação), inclusive quando o último passo coincide com a
+periodicidade. Parâmetros booleanos, texto, valores não finitos ou inteiros
+fora da faixa numérica do mundo são rejeitados com `ValueError`.
+
+## Pacote local de fontes
+
+```bash
+python tools/package_release.py physics-lab-0.1.1.zip
+python -m zipfile -t physics-lab-0.1.1.zip
+```
+
+Duas construções da mesma revisão produzem ZIPs idênticos. O manifesto
+SHA256SUMS documenta a integridade de cada arquivo. O pacote contém somente
+fontes, documentação, testes e a [licença MIT autoral](LICENSE), sem SFML,
+compilador, bibliotecas instaladas ou binários. Instale o toolchain
+separadamente e consulte as licenças de terceiros antes de distribuir
+um executável. Para retornar à versão anterior, extraia o pacote anterior
+em outra pasta. Não há estado persistente a migrar.
+O pacote de fontes não demonstra validação gráfica, exportação de um
+executável comercial ou suporte a outras plataformas.
 
 **Branch de desenvolvimento isolada. Não mesclar na `main` sem autorização.**
 

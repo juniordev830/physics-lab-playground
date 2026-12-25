@@ -269,6 +269,26 @@ class WorldHistoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             simulate_world(world(), WorldSettings(), 1, 2000)
 
+    def test_exact_snapshot_limit_is_accepted(self):
+        result = simulate_world(world(), WorldSettings(), 0.0, 1999)
+        self.assertEqual(len(result), 2000)
+        result = simulate_world(world(), WorldSettings(), 0.0, 3998, sample_every=2)
+        self.assertEqual(len(result), 2000)
+
+    def test_numeric_validation_errors(self):
+        for invalid in (True, "1", None, 10**1000, float("inf")):
+            with self.subTest(value=type(invalid).__name__):
+                for call in (
+                    lambda: Bounds2D(invalid, 0, 10, 10),
+                    lambda: WorldSettings(drag=invalid),
+                    lambda: WorldSettings(restitution=invalid),
+                    lambda: WorldSnapshot((), time=invalid),
+                    lambda: simulate_world(world(), WorldSettings(), invalid, 0),
+                    lambda: advance_world(world(), invalid, WorldSettings()),
+                ):
+                    with self.assertRaises(ValueError):
+                        call()
+
     def test_sparse_sampling_allows_longer_run(self):
         history = simulate_world(world(), WorldSettings(), 0.01, 3000, sample_every=100)
         self.assertEqual(len(history), 31)
