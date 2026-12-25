@@ -4,13 +4,21 @@ The solver uses semi-implicit Euler and pairwise contacts. It is educational,
 not continuous collision detection or a general rigid-body engine.
 """
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from math import isfinite
 
 from .collision import Circle, overlaps, resolve_contact
 from .forces import SpringLink, UniformField, net_forces, total_potential_energy
 from .motion import Body2D, center_of_mass, step_with_drag, total_kinetic_energy, total_momentum
 from .vector2 import Vector2
+
+
+def _finite_number(value: float) -> bool:
+    """Check numeric settings without leaking conversion exceptions."""
+    try:
+        return not isinstance(value, bool) and isfinite(value)
+    except (TypeError, OverflowError):
+        return False
 
 
 @dataclass(frozen=True)
@@ -22,7 +30,7 @@ class Bounds2D:
 
     def __post_init__(self) -> None:
         values = (self.left, self.bottom, self.right, self.top)
-        if not all(isfinite(value) for value in values):
+        if not all(_finite_number(value) for value in values):
             raise ValueError("Bounds must be finite")
         if self.left >= self.right or self.bottom >= self.top:
             raise ValueError("Bounds must have positive width and height")
@@ -51,12 +59,12 @@ class WorldSettings:
             (self.gravitational_constant, "Gravitational constant"),
             (self.softening, "Softening"),
         ):
-            if not isfinite(value) or value < 0:
+            if not _finite_number(value) or value < 0:
                 raise ValueError(f"{label} must be finite and nonnegative")
         for value, label in (
             (self.restitution, "Restitution"), (self.correction, "Correction"),
         ):
-            if not isfinite(value) or not 0 <= value <= 1:
+            if not _finite_number(value) or not 0 <= value <= 1:
                 raise ValueError(f"{label} must be in [0, 1]")
         if type(self.solver_iterations) is not int or not 1 <= self.solver_iterations <= 16:
             raise ValueError("Solver iterations must be between 1 and 16")
@@ -79,7 +87,7 @@ class WorldSnapshot:
             raise ValueError("World requires a tuple of at most 256 circles")
         if any(not isinstance(circle, Circle) for circle in self.circles):
             raise ValueError("World entries must be circles")
-        if not isfinite(self.time) or self.time < 0:
+        if not _finite_number(self.time) or self.time < 0:
             raise ValueError("World time must be finite and nonnegative")
         for value in (self.tick, self.contacts, self.wall_hits):
             if type(value) is not int or value < 0:
@@ -157,7 +165,7 @@ def advance_world(
     """
     if not isinstance(snapshot, WorldSnapshot) or not isinstance(settings, WorldSettings):
         raise ValueError("Expected a world snapshot and settings")
-    if not isfinite(dt) or dt < 0:
+    if not _finite_number(dt) or dt < 0:
         raise ValueError("Time step must be finite and nonnegative")
     bodies = [circle.body for circle in snapshot.circles]
     forces = net_forces(
@@ -231,11 +239,12 @@ def simulate_world(
         raise ValueError("Steps must be an integer between 0 and 10000")
     if type(sample_every) is not int or sample_every < 1:
         raise ValueError("Sample interval must be a positive integer")
-    if (steps // sample_every) + 2 > 2000:
+    snapshot_count = 1 + (steps + sample_every - 1) // sample_every
+    if snapshot_count > 2000:
         raise ValueError("Too many stored snapshots")
     if not isinstance(initial, WorldSnapshot) or not isinstance(settings, WorldSettings):
         raise ValueError("Expected a world snapshot and settings")
-    if not isfinite(dt) or dt < 0:
+    if not _finite_number(dt) or dt < 0:
         raise ValueError("Time step must be finite and nonnegative")
     if force_provider is not None and not callable(force_provider):
         raise ValueError("Force provider must be callable")
