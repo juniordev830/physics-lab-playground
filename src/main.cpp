@@ -23,6 +23,7 @@ void populate(lab::PhysicsWorld& world) {
 int main() {
     sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Physics Lab Playground");
     window.setVerticalSyncEnabled(true);
+    window.setKeyRepeatEnabled(false);
     lab::PhysicsWorld physics(WIDTH, HEIGHT);
     populate(physics);
 
@@ -39,9 +40,16 @@ int main() {
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
+                break;
+            }
+            if (event->is<sf::Event::FocusLost>()) {
+                simulation_clock.pause();
             }
             if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
-                if (key->code == sf::Keyboard::Key::Escape) window.close();
+                if (key->code == sf::Keyboard::Key::Escape) {
+                    window.close();
+                    break;
+                }
                 if (key->code == sf::Keyboard::Key::Space) simulation_clock.toggle_pause();
                 if (key->code == sf::Keyboard::Key::G) {
                     physics.set_gravity(physics.gravity() == 0.0 ? 600.0 : 0.0);
@@ -62,6 +70,7 @@ int main() {
             }
         }
 
+        if (!window.isOpen()) break;
         simulation_clock.advance(static_cast<double>(clock.restart().asSeconds()),
                                  [&](double step) { physics.step(step); });
 

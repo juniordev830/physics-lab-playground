@@ -11,6 +11,11 @@ public:
 
     bool paused() const { return paused_; }
 
+    // External interruptions must only pause, even when already paused.
+    void pause() {
+        if (!paused_) toggle_pause();
+    }
+
     void toggle_pause() {
         paused_ = !paused_;
         discard_elapsed_ = true;

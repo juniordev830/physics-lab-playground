@@ -18,7 +18,7 @@ flowchart TD
     E("Movimento, forças e contatos<br/>src/physics/")
     F("Análise de trajetórias Python<br/>src/physics/analysis.py")
     G("Amostras, métricas e CSV<br/>src/physics/analysis.py")
-    A -->|"programa os passos"| B
+    A -->|"programa os passos e pausa ao perder foco"| B
     A -->|"avança e desenha"| C
     D -->|"combina"| E
     F -->|"reutiliza integração de movimento"| E
@@ -52,12 +52,12 @@ O pacote `libsfml-dev` de sua distribuição precisa disponibilizar SFML 3. Caso
 
 #### Controles
 - **Clique esquerdo:** adiciona uma nova bola.
-- **Espaço:** pausa ou retoma a simulação.
+- **Espaço:** pausa ou retoma a simulação; perder o foco pausa automaticamente, e voltar à janela exige uma nova ação para retomar.
 - **R:** reinicia com as oito bolas iniciais e restaura a gravidade padrão.
 - **G:** liga ou desliga a gravidade durante a simulação.
 - **Esc:** fecha o aplicativo.
 
-O título da janela mostra a quantidade de partículas e o estado da simulação.
+O título da janela mostra a quantidade de partículas e o estado da simulação. Manter uma tecla pressionada não repete comandos de alternância ou reinício. Consulte a [especificação do relógio](docs/specs/relogio-pausa-reset.md).
 
 Ao retomar ou reiniciar, o laboratório ignora o tempo medido antes da ação
 no quadro atual. A pausa preserva a fração acumulada de um passo; **R** limpa
