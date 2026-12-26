@@ -55,6 +55,28 @@ static void test_clock() {
     clock.advance(100.0, tick);
     check_clock(steps == 2, "consecutive toggles cannot restore an old interval");
 
+    // Focus loss may be reported more than once, including while manually paused.
+    // It must never resume the lab or consume time until an explicit toggle.
+    SimulationClock focus;
+    int focus_steps = 0;
+    auto focus_tick = [&](double) { ++focus_steps; };
+    focus.advance(half, focus_tick);
+    focus.pause();
+    focus.pause();
+    check_clock(focus.paused(), "repeated focus loss must remain paused");
+    focus.advance(100.0, focus_tick);
+    focus.advance(100.0, focus_tick);
+    check_clock(focus_steps == 0, "focus interruption must not advance particles");
+    focus.toggle_pause();
+    check_clock(!focus.paused(), "explicit resume after focus loss");
+    focus.advance(100.0, focus_tick);
+    check_clock(focus_steps == 0, "resume discards the interrupted interval");
+    focus.advance(half, focus_tick);
+    check_clock(focus_steps == 1, "focus pause preserves the prior fraction");
+    focus.toggle_pause();
+    focus.pause();
+    check_clock(focus.paused(), "focus loss during manual pause must not resume");
+
     SimulationClock capped;
     SimulationClock expected;
     int capped_steps = 0;

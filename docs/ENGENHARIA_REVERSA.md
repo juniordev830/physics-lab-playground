@@ -2,7 +2,7 @@
 
 ## Objetivo e fluxo
 
-Laboratório gráfico de gravidade, colisões e trajetórias. src/main.cpp prepara a simulação gráfica, physics.hpp mantém o mundo, e src/physics reúne análise, amostragem e regras em Python.
+Laboratório gráfico de gravidade, colisões e trajetórias. src/main.cpp prepara a simulação gráfica e pausa o relógio ao perder foco, physics.hpp mantém o mundo, e src/physics reúne análise, amostragem e regras em Python.
 
 **Tecnologias identificadas** · Python, C++.
 
@@ -14,6 +14,7 @@ Laboratório gráfico de gravidade, colisões e trajetórias. src/main.cpp prepa
 | --- | --- | --- |
 | [core.py](../core.py) | Implementação | `finite`, `Body`, `Body.__post_init__`, `World`, `World.reset`, `World.pause`, `World.step` |
 | [src/main.cpp](../src/main.cpp) | Ponto de leitura para entrada ou composição | `populate` |
+| [src/simulation_clock.hpp](../src/simulation_clock.hpp) | Relógio independente de SFML | `pause`, `toggle_pause`, `reset`, `advance` |
 | [src/physics.hpp](../src/physics.hpp) | Implementação | `lab`, `Vec2`, `Ball`, `PhysicsWorld`, `add_ball`, `set_gravity`, `clear`, `step` |
 | [src/physics/analysis.py](../src/physics/analysis.py) | Implementação | `TrajectoryPoint`, `TrajectoryPoint.__post_init__`, `TrajectorySummary`, `_validate_points`, `sample_motion`, `sample_force_schedule`, `trajectory_summary`, `interpolate_point`, `crossing_times` |
 | [src/physics/collision.py](../src/physics/collision.py) | Implementação | `Circle`, `Circle.__post_init__`, `overlaps`, `_contact_normal`, `_validate_restitution`, `resolve_velocity`, `resolve_contact` |
