@@ -1,5 +1,6 @@
 #include "physics.hpp"
 #include "simulation_clock.hpp"
+#include "window_title.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <array>
@@ -29,7 +30,7 @@ int main() {
 
     sf::Clock clock;
     lab::SimulationClock simulation_clock;
-    unsigned titleFrames = 0;
+    lab::WindowTitleRefresh titleRefresh;
     const std::array<sf::Color, 6> palette = {
         sf::Color(88, 230, 248), sf::Color(255, 203, 107),
         sf::Color(255, 115, 154), sf::Color(153, 232, 129),
@@ -37,6 +38,7 @@ int main() {
     };
 
     while (window.isOpen()) {
+        const bool wasPaused = simulation_clock.paused();
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
@@ -100,13 +102,13 @@ int main() {
             shape.setOutlineColor(sf::Color(222, 250, 255));
             window.draw(shape);
         }
-        if (++titleFrames >= 30) {
+        if (titleRefresh.next(wasPaused != simulation_clock.paused())) {
             window.setTitle("Physics Lab Playground | Particulas: " +
                 std::to_string(bodies.size()) + (simulation_clock.paused() ? " | PAUSADO" : " | SIMULANDO") +
                 " | Gravidade: " + std::to_string(static_cast<int>(physics.gravity())) +
                 " | Energia: " + std::to_string(static_cast<int>(physics.kinetic_energy())) +
-                " | G: gravidade | Espaco: pausar | R: reiniciar");
-            titleFrames = 0;
+                " | G: gravidade" + std::string(simulation_clock.paused() ? " | Espaco: retomar" : " | Espaco: pausar") +
+                " | R: reiniciar");
         }
         window.display();
     }
