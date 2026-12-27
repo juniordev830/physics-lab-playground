@@ -16,3 +16,8 @@ de atualizar ou desenhar outro quadro. O comportamento do relógio é testado
 sem dependência do ambiente gráfico. Os eventos e a configuração de teclado
 seguem a [documentação SFML 3](https://www.sfml-dev.org/tutorials/3.0/window/events/)
 e a [referência de janela](https://www.sfml-dev.org/documentation/3.0.2/classsf_1_1WindowBase.html).
+
+O título deve refletir a pausa/retomada já no quadro em que o estado muda,
+mostrando a ação disponível na tecla Espaço. O primeiro quadro também atualiza
+o título; sem mudança de pausa, a frequência permanece uma vez a cada 30
+quadros. A política é testável isoladamente em `window-title-tests`.

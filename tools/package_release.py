@@ -29,6 +29,7 @@ FILES = (
     'src/physics/vector2.py',
     'src/physics/world.py',
     'src/simulation_clock.hpp',
+    'src/window_title.hpp',
     'tests/physics_test.cpp',
     'tests/test_analysis.py',
     'tests/test_collision.py',
@@ -41,6 +42,7 @@ FILES = (
     'tests/test_vector2.py',
     'tests/test_vector_geometry.py',
     'tests/test_world.py',
+    'tests/window_title_test.cpp',
     'tools/package_release.py',
 )
 

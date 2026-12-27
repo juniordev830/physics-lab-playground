@@ -13,6 +13,7 @@ flowchart TD
   subgraph MAPA["Fluxo do projeto"]
     A("Laboratório SFML<br/>src/main.cpp")
     B("Relógio de passo fixo<br/>src/simulation_clock.hpp")
+    H("Atualização do título<br/>src/window_title.hpp")
     C("Mundo de partículas C++<br/>src/physics.hpp")
     D("Mundo 2D Python e histórico limitado<br/>src/physics/world.py")
     E("Movimento, forças e contatos<br/>src/physics/")
@@ -20,6 +21,8 @@ flowchart TD
     G("Amostras, métricas e CSV<br/>src/physics/analysis.py")
     A -->|"programa os passos e pausa ao perder foco"| B
     A -->|"avança e desenha"| C
+    B -->|"informa mudança de pausa"| H
+    H -->|"agenda atualização do título"| A
     D -->|"combina"| E
     F -->|"reutiliza integração de movimento"| E
     F -->|"analisa e exporta"| G
@@ -27,7 +30,7 @@ flowchart TD
   classDef componente fill:#f1f3ff,stroke:#8b80ad,color:#222440;
   classDef resultado fill:#e6f4ea,stroke:#82a993,color:#20362b;
   class A,B,C,D,E,F componente;
-  class G resultado;
+  class G,H resultado;
   style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642;
 ```
 
@@ -57,7 +60,7 @@ O pacote `libsfml-dev` de sua distribuição precisa disponibilizar SFML 3. Caso
 - **G:** liga ou desliga a gravidade durante a simulação.
 - **Esc:** fecha o aplicativo.
 
-O título da janela mostra a quantidade de partículas e o estado da simulação. Manter uma tecla pressionada não repete comandos de alternância ou reinício. Consulte a [especificação do relógio](docs/specs/relogio-pausa-reset.md).
+O título da janela mostra a quantidade de partículas e o estado da simulação desde o primeiro quadro. Pausar ou retomar atualiza o título imediatamente, indicando Espaço: pausar ou Espaço: retomar; durante a execução normal, a atualização periódica permanece a cada 30 quadros. Manter uma tecla pressionada não repete comandos de alternância ou reinício. Consulte a [especificação do relógio](docs/specs/relogio-pausa-reset.md).
 
 Ao retomar ou reiniciar, o laboratório ignora o tempo medido antes da ação
 no quadro atual. A pausa preserva a fração acumulada de um passo; **R** limpa
@@ -78,11 +81,14 @@ cmake --build build-core
 ctest --test-dir build-core --output-on-failure
 ```
 
+Para testar exclusivamente a política de atualização do título, sem SFML nem o núcleo físico, use `cmake --build build-core --target window-title-tests` e `ctest --test-dir build-core -R "^window-title$" --output-on-failure`.
+
 A opção desativa só o aplicativo gráfico. A compilação padrão continua incluindo o laboratório SFML.
 
 ### Arquitetura
 - `src/physics.hpp`: física independente da biblioteca gráfica.
 - `src/main.cpp`: janela SFML, loop fixo, eventos e desenho.
+- `src/window_title.hpp`: atualização imediata de estado de pausa e limite periódico do título.
 - `tests/physics_test.cpp`: testes de física e validação.
 
 ### Limitações
